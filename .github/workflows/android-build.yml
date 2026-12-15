@@ -24,24 +24,23 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract Project
         run: |
           mkdir project
-          unzip -q *.zip -d project
-          find project -name settings.gradle -print
+          unzip -q ./*.zip -d project
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
       - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find project -name settings.gradle | head -1)")
-          gradle -p "$PROJECT_DIR" assembleDebug
+          PROJECT_DIR=$(find project -name settings.gradle.kts -printf '%h\n' | head -1)
+          echo "Project: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
